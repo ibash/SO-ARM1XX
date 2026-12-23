@@ -220,10 +220,10 @@ def build_part() -> PartBuilder:
     pb.finish_sketch()
     pb.extrude("2*box_half_y + 2", operation="cut", name="SideVentSlots")
 
-    # 7. Side cable clip on -Y wall (y: -15.0 -> -20.0, x: -9.5 -> 5.5, z: -20.0 -> -9.0)
+    # 7. Side cable clip on -Y wall (y: -20.0 -> -12.8, fused into tapered belly wall outside -12.4 cavity)
     pb.box(
         "14.0",
-        "5.8",
+        "7.2",
         "11.0",
         corner=["-9.0", "-20.0", "-20.0"],
         operation="join",

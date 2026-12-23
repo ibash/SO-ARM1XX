@@ -57,7 +57,10 @@ def main() -> int:
         if not scripts:
             continue
         print(f"=== Building {len(scripts)} {phase} ===")
-        with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as ex:
+        # Run assemblies sequentially so composed assemblies (e.g. SO-101 + Parallel Gripper)
+        # never race with sub-assembly saves.
+        workers = 1 if phase == "assemblies" else args.jobs
+        with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
             futs = [ex.submit(run_one, s, args.verify) for s in scripts]
             for f in concurrent.futures.as_completed(futs):
                 script, rc, out = f.result()
