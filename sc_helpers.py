@@ -439,7 +439,8 @@ def compare_with_step(
     }
     proc = run_cli(["run", "--in", str(sc_path), "-", "--results"], stdin_json=script)
     res = json.loads(proc.stdout)
-    measure_res = res["results"][-1]
+    res_list = res["results"] if isinstance(res, dict) and "results" in res else res
+    measure_res = res_list[-1]
     bodies = [b["name"] for b in measure_res.get("bodies", [])]
     ref_bodies = [b for b in bodies if b != rebuilt_body]
     if not ref_bodies:
@@ -462,7 +463,9 @@ def compare_with_step(
         ]
     }
     proc2 = run_cli(["run", "--in", str(sc_path), "-", "--results"], stdin_json=cmp_script)
-    return json.loads(proc2.stdout)["results"][-1]
+    res2 = json.loads(proc2.stdout)
+    res2_list = res2["results"] if isinstance(res2, dict) and "results" in res2 else res2
+    return res2_list[-1]
 
 
 def take_snapshot(
@@ -532,17 +535,10 @@ def standard_cli_main(
         if ref_step and ref_step.exists():
             cmp = compare_with_step(args.save, ref_step)
             summary = {
-                k: cmp.get(k)
-                for k in (
-                    "agree",
-                    "max_deviation_mm",
-                    "a_to_b_max_mm",
-                    "b_to_a_max_mm",
-                    "a_volume_mm3",
-                    "b_volume_mm3",
-                    "volume_diff_mm3",
-                )
-                if k in cmp
+                "identical": cmp.get("identical"),
+                "max_mm": (cmp.get("deviation") or {}).get("max_mm"),
+                "a_vol": (cmp.get("a") or {}).get("volume_mm3"),
+                "b_vol": (cmp.get("b") or {}).get("volume_mm3"),
             }
             print(f"  [COMPARE] {json.dumps(summary)}")
 
