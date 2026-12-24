@@ -43,9 +43,8 @@ def build_part() -> PartBuilder:
 
     # Adjustable fit-test tolerance parameters (increase fit_clearance for a looser slide fit)
     # Reference obj_2 was 0.10 mm/side (15.90 / 18.10 mm), which is too tight on most FDM prints.
-    #   0.20 mm/side -> snug FDM slide fit (15.70 mm neck / 17.90 mm flange)
-    #   0.25 mm/side -> default comfortable slide fit (15.60 mm neck / 17.80 mm flange)
-    #   0.30 mm/side -> easy slide fit (15.50 mm neck / 17.70 mm flange)
+    #   0.25 mm/side -> default FDM slide fit (15.60 mm neck / 17.80 mm flange)
+    #   0.40 mm/side -> loose slide fit (15.30 mm neck / 17.50 mm flange, still 0.70 mm/side dovetail lock)
     pb.param("fit_clearance", "0.25 mm")     # Per-side XY clearance from mating dovetail slot
     pb.param("z_clearance", "0.25 mm")       # Z clearance from mating slot depth (3.53 mm boss)
     pb.param("boss_neck_h", "1.40 mm")       # Straight neck height (clears 1.20 mm slot lip by 0.20 mm)
@@ -164,7 +163,7 @@ def main() -> None:
         "--clearances",
         type=float,
         nargs="+",
-        default=[0.20, 0.30],
+        default=[0.25, 0.40],
         help="Per-side XY fit_clearance values (mm) to export with --export-fit-tests",
     )
     args = ap.parse_args()
@@ -186,12 +185,9 @@ def main() -> None:
     if args.verify:
         # 1. Verify fit_clearance sweep across full fit-test range + M2 & thickness changes
         param_tests = [
-            {"fit_clearance": "0.05 mm"},
             {"fit_clearance": "0.10 mm"},
-            {"fit_clearance": "0.15 mm"},
-            {"fit_clearance": "0.20 mm"},
             {"fit_clearance": "0.25 mm"},
-            {"fit_clearance": "0.30 mm"},
+            {"fit_clearance": "0.40 mm"},
             {"z_clearance": "0.25 mm"},
             {"m2_hole_d": "2.2 mm", "nut_af": "4.2 mm"},
             {"plate_thickness": "5.0 mm"},
