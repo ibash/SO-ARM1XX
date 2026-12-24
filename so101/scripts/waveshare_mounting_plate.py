@@ -42,12 +42,13 @@ def build_part() -> PartBuilder:
     pb.param("slot_total_h", "3.78 mm")      # Mating slot total depth
 
     # Adjustable fit-test tolerance parameters (increase fit_clearance for a looser slide fit)
-    #   0.10 mm/side -> matches original obj_2 nominal (15.90 mm neck / 18.10 mm flange)
-    #   0.15 mm/side -> recommended FDM starting point (15.80 mm neck / 18.00 mm flange)
-    #   0.20-0.25 mm -> looser fit for high-flow / uncalibrated printers
-    pb.param("fit_clearance", "0.15 mm")     # Per-side XY clearance from mating dovetail slot
-    pb.param("z_clearance", "0.18 mm")       # Z clearance from mating slot depth (3.60 mm boss)
-    pb.param("boss_neck_h", "1.35 mm")       # Straight neck height (clears 1.20 mm slot lip)
+    # Reference obj_2 was 0.10 mm/side (15.90 / 18.10 mm), which is too tight on most FDM prints.
+    #   0.20 mm/side -> snug FDM slide fit (15.70 mm neck / 17.90 mm flange)
+    #   0.25 mm/side -> default comfortable slide fit (15.60 mm neck / 17.80 mm flange)
+    #   0.30 mm/side -> easy slide fit (15.50 mm neck / 17.70 mm flange)
+    pb.param("fit_clearance", "0.25 mm")     # Per-side XY clearance from mating dovetail slot
+    pb.param("z_clearance", "0.25 mm")       # Z clearance from mating slot depth (3.53 mm boss)
+    pb.param("boss_neck_h", "1.40 mm")       # Straight neck height (clears 1.20 mm slot lip by 0.20 mm)
     pb.param("boss_flare_h", "1.11 mm")      # 45-deg dovetail flare height (<=45 deg overhang)
 
     # WaveShare Bus Servo Adapter M2 mounting pattern (37 x 28 mm pitch)
@@ -163,7 +164,7 @@ def main() -> None:
         "--clearances",
         type=float,
         nargs="+",
-        default=[0.05, 0.10, 0.15, 0.20, 0.25],
+        default=[0.20, 0.30],
         help="Per-side XY fit_clearance values (mm) to export with --export-fit-tests",
     )
     args = ap.parse_args()
